@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: crud_dotnet_db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Password123"
+    ports:
+      - "1433:1433"
+    volumes:
+      - crud_dotnet_mssql:/var/opt/mssql
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./webapi
+    container_name: crud_dotnet_backend
+    depends_on:
+      - db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=testdb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;"
+    ports:
+      - "5001:80"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./angular
+    container_name: crud_dotnet_frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    restart: unless-stopped
+
+volumes:
+  crud_dotnet_mssql:
